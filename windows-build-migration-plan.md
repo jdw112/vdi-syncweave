@@ -16,13 +16,13 @@ The migration strategy resolves four core architectural pillars:
 ## Sub-Tasks
 
 ### Sub-Task 1: Environment & Toolchain Specification for Windows & macOS
-- **Intent**: Define exact dependency requirements, toolchains, and environment bootstrap scripts (`setup_env.bat`, `setup_env.ps1`, `setup_env.sh`) that configure `JAVA_HOME`, `ANT_HOME`, `TOOLS_HOME`, and MSVC compiler environments without requiring WSL.
+- **Intent**: Define exact dependency requirements, toolchains, and environment bootstrap scripts (`setup_env.ps1`, `setup_env.sh`) that configure `JAVA_HOME`, `ANT_HOME`, `TOOLS_HOME`, and MSVC compiler environments without requiring WSL.
 - **Expected Outcomes**:
-  - Deterministic environment initialization across Windows Command Prompt, PowerShell, and Unix/macOS shells.
+  - Deterministic environment initialization across Windows PowerShell (5.1 and 7+) and Unix/macOS shells.
   - Automated detection of installed JDKs, Ant, Python 3, and Visual Studio / MSVC build tools.
 - **Todo List**:
   1. Define version matrix: Java 11 (build compiler) / Java 17/21 (runtime targets), Ant 1.10.15+, Python 3.9+, Visual Studio 2019/2022 C++ Build Tools (Windows), and Clang/Xcode Command Line Tools (macOS).
-  2. Create `setup_env.ps1` and `setup_env.bat` for Windows native environment variables and PATH setup.
+  2. Create `setup_env.ps1` (Windows PowerShell 5.1 and PowerShell 7+) for Windows native environment variables and PATH setup.
   3. Update `non_docker_build.sh` and create `setup_env.sh` for POSIX/macOS compatibility.
   4. Implement automated detection of `vcvarsall.bat` / MSVC environment in Windows bootstrap scripts.
 - **Relevant Context**:
