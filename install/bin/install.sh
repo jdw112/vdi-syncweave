@@ -159,16 +159,71 @@ if [ -d $dst/eclipsece ] ; then
     mv $dst/eclipsece $dst/ce/
 fi
 
-# On MacOS we also need to massage the location of the miadmin binary.
+# On macOS the Eclipse 4.39 product archive lands flat under eclipsece/
+# (Info.plist, MacOS/miadmin, Resources/, configuration/, plugins/, features/
+# and .eclipseproduct sit directly in eclipsece/). Reassemble it into the
+# miadmin.app bundle macOS requires:
+#   miadmin.app/Contents/Info.plist
+#   miadmin.app/Contents/MacOS/miadmin
+#   miadmin.app/Contents/Resources/
+#   miadmin.app/Contents/Eclipse/{configuration,plugins,features,.eclipseproduct}
 eclipse_root=$dst/ce/eclipsece
 if [ `uname` = "Darwin" -a -d $eclipse_root ] ; then
-    mv $eclipse_root/MacOS/miadmin $eclipse_root/miadmin.app/Contents/MacOS
-    rm -rf $eclipse_root/MacOS
-    chmod 755 $eclipse_root/miadmin.app/Contents/MacOS/miadmin
+    app=$eclipse_root/miadmin.app
+    mkdir -p $app/Contents/Eclipse
+
+    [ -e $eclipse_root/Info.plist ] && mv $eclipse_root/Info.plist $app/Contents/
+    [ -d $eclipse_root/MacOS ]      && mv $eclipse_root/MacOS      $app/Contents/
+    if [ -d $eclipse_root/Resources ] ; then
+        mv $eclipse_root/Resources $app/Contents/
+    else
+        mkdir -p $app/Contents/Resources
+    fi
+    for item in configuration plugins features .eclipseproduct ; do
+        [ -e $eclipse_root/$item ] && mv $eclipse_root/$item $app/Contents/Eclipse/
+    done
+    chmod 755 $app/Contents/MacOS/miadmin
+
+    # Write the launcher ini. The native launcher needs -startup (the equinox
+    # launcher jar) and --launcher.library (the arch fragment holding the
+    # companion eclipse_*.so) or it aborts with "unable to locate its companion
+    # shared library". Paths are relative to the launcher binary in
+    # Contents/MacOS, hence ../Eclipse/plugins/...  Discover the exact names so
+    # this stays correct across Eclipse versions and both architectures. -vm
+    # points at the bundled JVM (set up further below) so miadmin launches
+    # without requiring a system JDK on PATH.  -Dcom.ibm.di.loader.IDILoader.path
+    # gives the TDI class-loader hook (osgi.framework.extensions=com.ibm.tdi.loader)
+    # the install root for a direct .app launch, matching what bin/ibmditk passes.
+    # Note: bin/ibmditk is the supported launcher on Unix/macOS (it also sets
+    # -Duser.dir to the solution directory and the DYLD library path); run the CE
+    # through ibmditk with the server up to connect to the server process.
+    plugdir=$app/Contents/Eclipse/plugins
+    launcher_jar=`ls -1d $plugdir/org.eclipse.equinox.launcher_*.jar 2>/dev/null | head -1`
+    launcher_jar=`basename "$launcher_jar"`
+    launcher_lib=""
+    for d in $plugdir/org.eclipse.equinox.launcher.cocoa.macosx.* ; do
+        if [ -d "$d" ] && ls "$d"/eclipse_*.so >/dev/null 2>&1 ; then
+            launcher_lib=`basename "$d"`
+            break
+        fi
+    done
+    cat > $app/Contents/Eclipse/miadmin.ini <<EOF
+-startup
+../Eclipse/plugins/$launcher_jar
+--launcher.library
+../Eclipse/plugins/$launcher_lib
+-vm
+$dst/jvm/bin
+-vmargs
+-Dosgi.requiredJavaVersion=21
+-Dcom.ibm.di.loader.IDILoader.path=$dst
+-Xms256m
+-Xmx1024m
+EOF
 
     # We also want to correct the default workspace location.
     echo "osgi.instance.area.default=$dst/workspace" \
-            >> $eclipse_root/configuration/config.ini
+            >> $app/Contents/Eclipse/configuration/config.ini
 fi
 
 # Fix the permissions.
