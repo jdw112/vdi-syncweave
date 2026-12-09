@@ -1,4 +1,4 @@
-# SyncWeave — Native Windows Build & Development Guide
+# SyncWeave - Native Windows Build & Development Guide
 
 This guide describes how to set up a native Windows development environment and build SyncWeave directly on Windows using PowerShell or Command Prompt, without requiring WSL, Docker, or Cygwin.
 
@@ -90,9 +90,9 @@ ant package
 ```
 
 **Key Outputs from `ant package`:**
-- `export/jars/` — Core server and connector JARs (`miserver.jar`, `diserverapi.jar`, etc.)
-- `export/osgi/embedded/` — OSGi plugin bundles
-- `export/ce_eclipse/` — Configuration Editor platform zips (e.g. `eclipsece-win32.win32.x86_64.zip`)
+- `export/jars/` - Core server and connector JARs (`miserver.jar`, `diserverapi.jar`, etc.)
+- `export/osgi/embedded/` - OSGi plugin bundles
+- `export/ce_eclipse/` - Configuration Editor platform zips (e.g. `eclipsece-win32.win32.x86_64.zip`)
 
 ### Step 3: Full Release Build (`ant images`)
 Compiles Java, generates Javadocs, and creates the distributable bundles and the install packages for every platform in `ship/`. It needs the six JREs from `setup-jdk.ps1` in `adks\ibm\jre`. It packages the native binaries that are in the tree; to rebuild those first, see section 5:
@@ -101,8 +101,8 @@ ant resolve rename_jars images
 ```
 
 **Key Outputs from `ant images`:**
-- `ship/zip_bundles/` — Distributable archives (`TDI_BaseWin.zip`, `TDI_ServerWinX86_64.zip`, `TDI_CEWin.zip`, etc.)
-- `ship/install/` — Install packages: `SyncWeave-<version>-win32-x86_64.zip` and `.tgz` files for Linux x86_64, Linux s390x, AIX ppc64 and macOS x86_64 / aarch64, each with its install scripts and JRE
+- `ship/zip_bundles/` - Distributable archives (`TDI_BaseWin.zip`, `TDI_ServerWinX86_64.zip`, `TDI_CEWin.zip`, etc.)
+- `ship/install/` - Install packages: `SyncWeave-<version>-win32-x86_64.zip` and `.tgz` files for Linux x86_64, Linux s390x, AIX ppc64 and macOS x86_64 / aarch64, each with its install scripts and JRE
 
 **Files the build rewrites.** A build in your checkout rewrites a few committed files: the jars in `lib/ivy` (`rename_jars`), `examples/MSOutlook/MSOutlookConnector.jar`, and a `build.xml` under `tools/eclipse/eclipse_runtime` (PDE). Don't commit them; put them back with:
 ```powershell
